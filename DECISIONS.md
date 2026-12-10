@@ -21,9 +21,9 @@
 - **Cost / trade-off:** The user may wait for a confirmation they paid for, and we need status checks and a retry limit.
 - **Revisit when:** The bank offers instant, guaranteed confirmations, or users complain about delays.
 
-## D-004: MySQL for the ledger, running locally; Docker deferred
-- **Date:** 2026-12-09
-- **Decision:** For ledger and transaction, opted MySQL DB. During initial development it will be installed on my laptop. Later, Docker will be considered.
-- **Why:** The concurrency guarantee in OnceWallet depends on row locks (`FOR UPDATE`) and transactions. So it only proves something on the engine used in production, and unlike an in-memory database, MySQL keeps its data after a restart, which a ledger requires
-- **Cost / trade-off:** DB is installed in One Machine. If they need to test, they might require to install the whole setup. The app also needs the DB password in its config, so that password must never be committed to Git.
-- **Revisit when:** If testing is performed in different machine. Docker must be placed before going live.
+## D-004: MySQL for the ledger, running in Docker
+- **Date:** 2026-12-11
+- **Decision:** MySQL 8.4, an LTS release that gets fixes only and no feature changes, so behaviour stays predictable. It runs in a Docker container and nothing is installed directly on my laptop. I chose Docker because it makes deploying to a server or cloud easier later.
+- **Why:** The concurrency guarantee in OnceWallet depends on row locks (`FOR UPDATE`) and transactions. A test of that only proves something on the same engine production would use. Unlike an in-memory database, MySQL also keeps its data after a restart, which a ledger requires. Docker gives me the same container definition on my laptop and on a server, so what I test is what I ship.
+- **Cost / trade-off:** Docker Desktop must be installed and running, and it adds one more layer to debug. The DB password lives in `.env`, which is not committed, so anyone who gets that file gets the DB login, and a fresh clone needs its own `.env` (see `.env.example`).
+- **Revisit when:** I deploy to a server or cloud. At that point I replace the `.env` file with that platform's secrets handling.
