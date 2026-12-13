@@ -1,5 +1,6 @@
 package com.github.gk.oncewallet.controller;
 
+import com.github.gk.oncewallet.dto.WalletBalanceResponse;
 import com.github.gk.oncewallet.service.WalletService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -22,8 +23,10 @@ public class WalletController {
     public String output() {
         return "Hi, it works!";
     }
+
     @GetMapping("/{walletId}/balance")
-    public BigDecimal viewBalance(@PathVariable Long walletId) {
-        return service.viewBalance(walletId);
+    public WalletBalanceResponse viewBalance(@PathVariable Long walletId) {
+        BigDecimal amount= service.viewBalance(walletId);
+        return new WalletBalanceResponse(amount,"INR");
     }
 }
