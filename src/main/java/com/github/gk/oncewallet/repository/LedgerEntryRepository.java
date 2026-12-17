@@ -1,0 +1,15 @@
+package com.github.gk.oncewallet.repository;
+
+import com.github.gk.oncewallet.model.LedgerEntry;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+
+public interface LedgerEntryRepository extends JpaRepository<LedgerEntry,Long> {
+    @Query(value = "SELECT COALESCE(SUM(CASE WHEN type = 'CREDIT' THEN amount ELSE -amount END), 0) AS balance\n" +
+            "FROM ledger_entry\n" +
+            "WHERE wallet_id = :walletId;", nativeQuery = true)
+    BigDecimal calculateBalance(@Param("walletId") Long walletId);
+}
