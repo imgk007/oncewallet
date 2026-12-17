@@ -7,8 +7,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.math.BigDecimal;
-
 @RestController
 @RequestMapping("/wallets")
 public class WalletController {
@@ -26,7 +24,6 @@ public class WalletController {
 
     @GetMapping("/{walletId}/balance")
     public WalletBalanceResponse viewBalance(@PathVariable Long walletId) {
-        BigDecimal amount= service.viewBalance(walletId);
-        return new WalletBalanceResponse(amount,"INR");
+        return service.getWalletBalance(walletId);
     }
 }

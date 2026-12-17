@@ -1,13 +1,30 @@
 package com.github.gk.oncewallet.service;
 
+import com.github.gk.oncewallet.dto.WalletBalanceResponse;
+import com.github.gk.oncewallet.exception.WalletNotFoundException;
+import com.github.gk.oncewallet.model.Wallet;
+import com.github.gk.oncewallet.repository.LedgerEntryRepository;
+import com.github.gk.oncewallet.repository.WalletRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 
+
 @Service
 public class WalletService {
-    // TODO: placeholder, replace with a real lookup
-    public BigDecimal viewBalance(Long walletId) {
-        return new BigDecimal("2.0");
+    private final WalletRepository walletRepository;
+    private final LedgerEntryRepository ledgerEntryRepository;
+
+    public WalletService(WalletRepository walletRepository, LedgerEntryRepository ledgerEntryRepository) {
+        this.walletRepository = walletRepository;
+        this.ledgerEntryRepository = ledgerEntryRepository;
+    }
+
+    public WalletBalanceResponse getWalletBalance(Long walletId) {
+        Wallet wallet= walletRepository.findById(walletId)
+                .orElseThrow(() -> new WalletNotFoundException(walletId));
+
+        BigDecimal balance= ledgerEntryRepository.calculateBalance(walletId);
+        return new WalletBalanceResponse(wallet.getHolderName(),balance,wallet.getCurrency());
     }
 }
