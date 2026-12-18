@@ -35,10 +35,10 @@ public class WalletService {
     }
 
     public String addMoney(AddMoneyRequest request,Long walletId) {
-        if(walletRepository.findById(walletId).isEmpty())
-            throw new WalletNotFoundException(walletId);
         if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0)
             throw new InvalidAmountException(request.amount());
+        if(walletRepository.findById(walletId).isEmpty())
+            throw new WalletNotFoundException(walletId);
 
         LedgerEntry entry = new LedgerEntry(walletId, request.amount(), EntryType.CREDIT);
         ledgerEntryRepository.save(entry);
@@ -47,13 +47,13 @@ public class WalletService {
     }
 
     public String payMoney(PayMoneyRequest request, Long walletId) {
+        if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0)
+            throw new InvalidAmountException(request.amount());
+        if(walletRepository.findById(walletId).isEmpty())
+            throw new WalletNotFoundException(walletId);
         BigDecimal balance= ledgerEntryRepository.calculateBalance(walletId);
         if(balance.compareTo(request.amount()) < 0)
             throw new InsufficientFundException();
-        if(walletRepository.findById(walletId).isEmpty())
-            throw new WalletNotFoundException(walletId);
-        if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0)
-            throw new InvalidAmountException(request.amount());
 
         LedgerEntry entry = new LedgerEntry(walletId, request.amount(), EntryType.DEBIT);
         ledgerEntryRepository.save(entry);
