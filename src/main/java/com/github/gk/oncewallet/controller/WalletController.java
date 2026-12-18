@@ -1,11 +1,10 @@
 package com.github.gk.oncewallet.controller;
 
+import com.github.gk.oncewallet.dto.AddMoneyRequest;
+import com.github.gk.oncewallet.dto.PayMoneyRequest;
 import com.github.gk.oncewallet.dto.WalletBalanceResponse;
 import com.github.gk.oncewallet.service.WalletService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/wallets")
@@ -25,5 +24,15 @@ public class WalletController {
     @GetMapping("/{walletId}/balance")
     public WalletBalanceResponse viewBalance(@PathVariable Long walletId) {
         return service.getWalletBalance(walletId);
+    }
+
+    @PostMapping("/{walletId}/credit")
+    public String addMoney(@RequestBody AddMoneyRequest request, @PathVariable Long walletId ) {
+        return service.addMoney(request,walletId);
+    }
+
+    @PostMapping("/{walletId}/debit")
+    public String payMoney(@RequestBody PayMoneyRequest request, @PathVariable Long walletId) {
+        return service.payMoney(request,walletId);
     }
 }

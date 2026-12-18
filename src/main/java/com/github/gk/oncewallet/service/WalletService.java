@@ -1,7 +1,13 @@
 package com.github.gk.oncewallet.service;
 
+import com.github.gk.oncewallet.dto.AddMoneyRequest;
+import com.github.gk.oncewallet.dto.PayMoneyRequest;
 import com.github.gk.oncewallet.dto.WalletBalanceResponse;
+import com.github.gk.oncewallet.exception.InsufficientFundException;
+import com.github.gk.oncewallet.exception.InvalidAmountException;
 import com.github.gk.oncewallet.exception.WalletNotFoundException;
+import com.github.gk.oncewallet.model.EntryType;
+import com.github.gk.oncewallet.model.LedgerEntry;
 import com.github.gk.oncewallet.model.Wallet;
 import com.github.gk.oncewallet.repository.LedgerEntryRepository;
 import com.github.gk.oncewallet.repository.WalletRepository;
@@ -26,5 +32,32 @@ public class WalletService {
 
         BigDecimal balance= ledgerEntryRepository.calculateBalance(walletId);
         return new WalletBalanceResponse(wallet.getHolderName(),balance,wallet.getCurrency());
+    }
+
+    public String addMoney(AddMoneyRequest request,Long walletId) {
+        if(walletRepository.findById(walletId).isEmpty())
+            throw new WalletNotFoundException(walletId);
+        if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0)
+            throw new InvalidAmountException(request.amount());
+
+        LedgerEntry entry = new LedgerEntry(walletId, request.amount(), EntryType.CREDIT);
+        ledgerEntryRepository.save(entry);
+
+        return "Amount credited: " + request.amount();
+    }
+
+    public String payMoney(PayMoneyRequest request, Long walletId) {
+        BigDecimal balance= ledgerEntryRepository.calculateBalance(walletId);
+        if(balance.compareTo(request.amount()) < 0)
+            throw new InsufficientFundException();
+        if(walletRepository.findById(walletId).isEmpty())
+            throw new WalletNotFoundException(walletId);
+        if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0)
+            throw new InvalidAmountException(request.amount());
+
+        LedgerEntry entry = new LedgerEntry(walletId, request.amount(), EntryType.DEBIT);
+        ledgerEntryRepository.save(entry);
+
+        return "Amount debited: " + request.amount();
     }
 }
