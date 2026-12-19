@@ -12,9 +12,9 @@ import com.github.gk.oncewallet.model.Wallet;
 import com.github.gk.oncewallet.repository.LedgerEntryRepository;
 import com.github.gk.oncewallet.repository.WalletRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-
 
 @Service
 public class WalletService {
@@ -45,11 +45,11 @@ public class WalletService {
 
         return "Amount credited: " + request.amount();
     }
-
+    @Transactional
     public String payMoney(PayMoneyRequest request, Long walletId) {
         if (request.amount() == null || request.amount().compareTo(BigDecimal.ZERO) <= 0)
             throw new InvalidAmountException(request.amount());
-        if(walletRepository.findById(walletId).isEmpty())
+        if(walletRepository.findWithLockByWalletId(walletId).isEmpty())
             throw new WalletNotFoundException(walletId);
         BigDecimal balance= ledgerEntryRepository.calculateBalance(walletId);
         if(balance.compareTo(request.amount()) < 0)
