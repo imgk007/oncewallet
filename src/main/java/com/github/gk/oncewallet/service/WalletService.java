@@ -11,10 +11,12 @@ import com.github.gk.oncewallet.model.LedgerEntry;
 import com.github.gk.oncewallet.model.Wallet;
 import com.github.gk.oncewallet.repository.LedgerEntryRepository;
 import com.github.gk.oncewallet.repository.WalletRepository;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 public class WalletService {
@@ -59,5 +61,12 @@ public class WalletService {
         ledgerEntryRepository.save(entry);
 
         return "Amount debited: " + request.amount();
+    }
+
+    public List<LedgerEntry> getRecentTransactions(Long walletId, int limit) {
+        boolean walletStatus=walletRepository.findById(walletId).isEmpty();
+        if(walletStatus)
+            throw new WalletNotFoundException(walletId);
+        return ledgerEntryRepository.findByWalletIdOrderByCreatedAtDesc(walletId,PageRequest.of(0,limit));
     }
 }
