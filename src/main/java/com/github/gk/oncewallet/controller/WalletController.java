@@ -2,6 +2,7 @@ package com.github.gk.oncewallet.controller;
 
 import com.github.gk.oncewallet.dto.AddMoneyRequest;
 import com.github.gk.oncewallet.dto.PayMoneyRequest;
+import com.github.gk.oncewallet.dto.TransactionResponse;
 import com.github.gk.oncewallet.dto.WalletBalanceResponse;
 import com.github.gk.oncewallet.model.LedgerEntry;
 import com.github.gk.oncewallet.service.WalletService;
@@ -39,10 +40,9 @@ public class WalletController {
         return service.payMoney(request,walletId);
     }
 
-    // TODO: Testing required for this flow
     @GetMapping("/{walletId}/transactions")
-    public List<LedgerEntry> getWalletTransactions(@PathVariable Long walletId, @RequestParam(defaultValue = "10") int limit) {
-        return service.getRecentTransactions(walletId,limit);
+    public List<TransactionResponse> getWalletTransactions(@PathVariable Long walletId, @RequestParam(defaultValue = "0") int page) {
+        return service.getRecentTransactions(walletId, page);
     }
 
 }
