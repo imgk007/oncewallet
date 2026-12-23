@@ -55,3 +55,24 @@
 - **Why:** IDs in URL makes us to identify which wallet as there is no authentication.
 - **Cost / trade-off:** IDs are sequential and there is no authentication, anyone can read another wallet's balance by changing the number.
 - **Revisit when:** During adding authentication layer.
+
+## D-009: Balance is derived, not stored
+- **Date:** 2026-12-23
+- **Decision:** The wallet table has no balance column. The balance is the sum of the wallet's ledger entries (credits minus debits), calculated by a query.
+- **Why:** A stored balance can be overwritten with no trace, or drift away from the entries. If the entries are the only source of truth, the balance can never disagree with them.
+- **Cost / trade-off:** Every balance read sums all of the wallet's entries, so it gets slower as entries grow.
+- **Revisit when:** Balance reads become slow for wallets with many entries. Then I'd consider a cached balance that is verified against the entries.
+
+## D-010: Pessimistic lock on the wallet row for payments
+- **Date:** 2026-12-23
+- **Decision:** `payMoney` runs in one transaction and locks the wallet row (`FOR UPDATE`) before it reads the balance.
+- **Why:** The balance check and the debit are two separate steps, so two payments can both read the same balance and both pass. My concurrency test showed it: without the lock, both ₹300 payments succeeded on ₹500 (`Expected: 1, Actual: 2`). With the lock, one succeeds and the other is rejected.
+- **Cost / trade-off:** Payments on the same wallet wait for each other, so they run one at a time. Other wallets are not affected. Locks can also cause deadlocks if more rows are locked later in different orders.
+- **Revisit when:** Payment volume on a single wallet becomes a bottleneck. Then I'd compare optimistic locking with a version column.
+
+## D-011: Transaction history rule
+- **Date:** 2026-12-23
+- **Decision:** History is returned 25 entries per page, newest first. The `page` parameter starts at 0, and a negative value gets a 400. The default window is the last 2 years.
+- **Why:** The fixed page size limits how heavy one request can be, and the 2-year window keeps the default view bounded and cheaper to query.
+- **Cost / trade-off:** Entries older than 2 years can't be seen through this endpoint. Page numbers can also skip or repeat rows if new entries arrive while the user is scrolling.
+- **Revisit when:** Users need entries older than 2 years, or the skipping and repeating problem shows up. Then I'd add a date parameter or cursor paging.
