@@ -1,13 +1,7 @@
 package com.github.gk.oncewallet.service;
 
-import com.github.gk.oncewallet.dto.AddMoneyRequest;
-import com.github.gk.oncewallet.dto.PayMoneyRequest;
-import com.github.gk.oncewallet.dto.TransactionResponse;
-import com.github.gk.oncewallet.dto.WalletBalanceResponse;
-import com.github.gk.oncewallet.exception.InsufficientFundException;
-import com.github.gk.oncewallet.exception.InvalidAmountException;
-import com.github.gk.oncewallet.exception.InvalidPageException;
-import com.github.gk.oncewallet.exception.WalletNotFoundException;
+import com.github.gk.oncewallet.dto.*;
+import com.github.gk.oncewallet.exception.*;
 import com.github.gk.oncewallet.model.EntryType;
 import com.github.gk.oncewallet.model.LedgerEntry;
 import com.github.gk.oncewallet.model.Wallet;
@@ -34,6 +28,15 @@ public class WalletService {
     public WalletService(WalletRepository walletRepository, LedgerEntryRepository ledgerEntryRepository) {
         this.walletRepository = walletRepository;
         this.ledgerEntryRepository = ledgerEntryRepository;
+    }
+
+    public CreateWalletResponse createWallet(CreateWalletRequest request) {
+        if(request.holderName()==null || request.holderName().isBlank())
+            throw new InvalidHolderNameException();
+
+        Wallet newWallet= new Wallet(request.holderName(), "INR");
+        Wallet saved= walletRepository.save(newWallet);
+        return new CreateWalletResponse(saved.getWalletId(), saved.getHolderName(), saved.getCurrency());
     }
 
     public WalletBalanceResponse getWalletBalance(Long walletId) {
