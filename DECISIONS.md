@@ -60,7 +60,7 @@
 - **Date:** 2026-12-23
 - **Decision:** The wallet table has no balance column. The balance is the sum of the wallet's ledger entries (credits minus debits), calculated by a query.
 - **Why:** A stored balance can be overwritten with no trace, or drift away from the entries. If the entries are the only source of truth, the balance can never disagree with them.
-- **Cost / trade-off:** Every balance read sums all of the wallet's entries, so it gets slower as entries grow.
+- **Cost / trade-off:** Every balance read sums all the wallet's entries, so it gets slower as entries grow.
 - **Revisit when:** Balance reads become slow for wallets with many entries. Then I'd consider a cached balance that is verified against the entries.
 
 ## D-010: Pessimistic lock on the wallet row for payments

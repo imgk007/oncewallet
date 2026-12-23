@@ -1,11 +1,8 @@
 package com.github.gk.oncewallet.controller;
 
-import com.github.gk.oncewallet.dto.AddMoneyRequest;
-import com.github.gk.oncewallet.dto.PayMoneyRequest;
-import com.github.gk.oncewallet.dto.TransactionResponse;
-import com.github.gk.oncewallet.dto.WalletBalanceResponse;
-import com.github.gk.oncewallet.model.LedgerEntry;
+import com.github.gk.oncewallet.dto.*;
 import com.github.gk.oncewallet.service.WalletService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,6 +20,12 @@ public class WalletController {
     @GetMapping("/check")
     public String output() {
         return "Hi, it works!";
+    }
+
+    @PostMapping()
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreateWalletResponse createWallet(@RequestBody CreateWalletRequest request) {
+        return service.createWallet(request);
     }
 
     @GetMapping("/{walletId}/balance")
