@@ -76,3 +76,10 @@
 - **Why:** The fixed page size limits how heavy one request can be, and the 2-year window keeps the default view bounded and cheaper to query.
 - **Cost / trade-off:** Entries older than 2 years can't be seen through this endpoint. Page numbers can also skip or repeat rows if new entries arrive while the user is scrolling.
 - **Revisit when:** Users need entries older than 2 years, or the skipping and repeating problem shows up. Then I'd add a date parameter or cursor paging.
+
+## D-012: Tests run against a separate database
+- **Date:** 2026-12-25
+- **Decision:** Tests use a separate MySQL database, `oncewallet_test`, selected by the `test` profile (`@ActiveProfiles("test")` plus `application-test.properties`).
+- **Why:** Tests can't touch or pollute dev data, and the test database can be wiped at any time. H2 was ruled out in D-004, because the lock test only means something on MySQL.
+- **Cost / trade-off:** One more database to maintain, with its own grant for the app user. Test data piles up until I wipe it, since nothing cleans it automatically.
+- **Revisit when:** I want automatic cleanup (for example Testcontainers), or tests have to run somewhere that can't reach this database.
