@@ -3,6 +3,9 @@ package com.github.gk.oncewallet.controller;
 import com.github.gk.oncewallet.dto.*;
 import com.github.gk.oncewallet.service.WalletService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,11 +21,6 @@ public class WalletController {
 
     public WalletController(WalletService service) {
         this.service = service;
-    }
-
-    @GetMapping("/check")
-    public String output() {
-        return "Hi, it works!";
     }
 
     @PostMapping()
@@ -55,19 +53,33 @@ public class WalletController {
 
     @PostMapping("/{walletId}/debit")
     @Operation(
-            summary = "Paying money using wallet",
-            description = "Paying money from the respective wallet based on their unique walletID"
+            summary = "Pay money using the wallet",
+            description = "Debits the wallet. The wallet row is locked while the balance is checked."
     )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Amount debited"),
+            @ApiResponse(responseCode = "400", description = "Amount is missing, zero or negative"),
+            @ApiResponse(responseCode = "404", description = "Wallet not found"),
+            @ApiResponse(responseCode = "422", description = "Insufficient funds")
+    })
     public String payMoney(@RequestBody PayMoneyRequest request, @PathVariable Long walletId) {
         return service.payMoney(request,walletId);
     }
 
     @GetMapping("/{walletId}/transactions")
     @Operation(
-            summary = "Get all transactions of wallet",
-            description = "With wallet ID, we can call the service to get all the transactions"
+            summary = "Get a page of recent transactions",
+            description = "Returns 25 transactions per page, newest first, from the last 2 years"
     )
-    public List<TransactionResponse> getWalletTransactions(@PathVariable Long walletId, @RequestParam(defaultValue = "0") int page) {
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Page of transactions (empty list if the page is past the end)"),
+            @ApiResponse(responseCode = "400", description = "Page number is negative"),
+            @ApiResponse(responseCode = "404", description = "Wallet not found")
+    })
+    public List<TransactionResponse> getWalletTransactions(
+            @PathVariable Long walletId,
+            @Parameter(description = "Page number, starting at 0. A negative value returns 400.")
+            @RequestParam(defaultValue = "0") int page) {
         return service.getRecentTransactions(walletId, page);
     }
 
